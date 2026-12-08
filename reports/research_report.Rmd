@@ -1,0 +1,155 @@
+---
+title: "RateLens | From recorded claims to constrained rates"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    theme: null
+    css: report.css
+    self_contained: true
+params:
+  mode: demo
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.width = 9, fig.height = 4.5, dpi = 140)
+run <- load_run(params$mode)
+tab <- function(x) knitr::kable(as.data.frame(x), digits = 3, format = "html")
+combined <- calculate_scenario(run, run$selection$model, .05, .10)
+```
+
+**`r mode_label(run$mode)`** · Run **`r run$version`** · Currency: historical EUR
+
+This analysis traces recorded claim frequency and severity through annual technical premiums, illustrative shocks, and individual rate limits. It uses a frozen policy-level holdout, never a chronological backtest. Demo results describe a synthetic generator; quick results describe a development sample. Only full mode uses the entire eligible real-data cohort.
+
+# Decision in context
+
+The prespecified validation rule selected **`r run$selection$model`**. The test result is reported without changing that choice. Lower deviance is better; uncertainty may leave differences inconclusive. No observed savings, profitability improvement, or insurer adoption is claimed.
+
+```{r}
+tab(run$metrics[, .(model, policies, exposure, positive_claims, deviance, oe, oe_low, oe_high, difference_low, difference_high)])
+```
+
+Confidence intervals are percentile paired policy bootstrap intervals (`r run$config$modes[[run$mode]]$bootstrap` replicates), conditional on fitted models. Score differences subtract M0's deviance on the **same** resampled policies. They are not parameter uncertainty, individual prediction intervals, or capital estimates.
+
+# Provenance and target construction
+
+Provider: **`r run$provenance$provider`**. The source manifest is in `artifacts/` under this mode, with retrieval time, source identifiers, versions, schema, row counts, and SHA-256 hashes. OpenML version 1 policy and severity tables are one release pair. Their counts need not equal the current CASdatasets documentation.
+
+For policy i, exposure is e_i, N_positive is the number of linked strictly positive records, S_i is their sum, and annual recorded cost is y_i = S_i/e_i. Original ClaimNb is retained. Identical claim amounts are not deduplicated. Missing or negative amounts exclude the associated policy because its total is not known. Positive tail claims remain uncapped. Exposure above one or below 0.01 years is flagged and preserved when positive.
+
+```{r}
+tab(run$audit)
+tab(run$money)
+tab(run$mismatch_segments)
+```
+
+Audit flags overlap. The positive-money bridge is mutually exclusive. Audit exposure refers to positive finite exposure; unknown values cannot be quantified. A missing linked claim implies zero **recorded positive amount**, not no liability. Nothing establishes paid, ultimate, fully developed losses or recoveries.
+
+# Split and preprocessing
+
+SHA-256 of `2027:IDpol`, with the first seven hex digits divided by 16^7, assigns 60% training, 20% validation, and 20% test in expectation. All linked records inherit membership. The manifest is persisted. Policy IDs and current-period outcomes never enter the features. There is no train-plus-validation refit.
+
+```{r}
+tab(run$split)
+```
+
+Natural spline bases with three degrees of freedom for driver and vehicle age, log1p density, medians, missing indicators when estimable, and category pooling are fitted on training only. Rare categories with fewer than 100 policies or five training positive claims map to the most common observed training category. Unseen categories use that same supported fallback and carry a prediction flag. Values outside training ranges remain visible with flags. No empty "Other" coefficient is invented.
+
+Predictors are driver age, vehicle age, power, brand, fuel, region, area, density, and provisionally BonusMalus. Their use assumes availability before the modeled period. BonusMalus timing is uncertain, so its exclusion is mandatory sensitivity evidence. Region, area, and density overlap; the saved diagnostics include design rank, condition number, and regression R-squared for log density against geography. Repeated profiles do not identify a driver or household.
+
+# Models and validation choice
+
+- **M0:** training total loss / training exposure; constant frequency and severity are also available.
+- **M1:** Poisson count GLM with log exposure offset and no exposure case weight; Gamma log-link severity GLM on positive claim records with unit weights. Annual frequency is predicted with exposure one. Annual loss is frequency times severity.
+- **M2:** Tweedie GLM, power 1.5 and log link, on annual recorded loss with exposure weights and **no** second exposure offset. Zero losses remain included. Frequency and severity are unavailable for this direct model.
+
+The frequency-severity product assumes a suitable conditional mean relationship; residual count-size dependence is possible. The direct comparator tests practical implications, not independence. Poisson dispersion does not establish a full predictive distribution.
+
+```{r}
+tab(run$validation)
+tab(data.frame(diagnostic = c("Design columns", "Design rank", "Condition number of crossproduct", "Log-density geography R-squared", "Poisson Pearson dispersion", "Repeated training profiles"),
+  value = unlist(run$diagnostics[c("design_columns", "design_rank", "condition_number", "geographic_density_r2", "poisson_dispersion", "repeated_training_profiles")])))
+tab(run$diagnostics$residual_bands)
+```
+
+Selection rule: `r run$selection$rule` Calibration multiplier: 1. All model fits must converge and have finite, unaliased coefficients. Release metadata was saved before final test evaluation.
+
+# Held-out reliability
+
+The common primary score is sum(e_i × d(y_i, mu_i)) / sum(e_i), where
+
+`d(y, mu) = 2 [ y^(2-p)/((1-p)(2-p)) - y*mu^(1-p)/(1-p) + mu^(2-p)/(2-p) ]`, with p = 1.5.
+
+At y = 0, the first two terms are zero. The implementation has independent hand-calculated tests. O/E is sum(S_i) / sum(e_i × mu_i), not an average of policy ratios. Weighted MAE is secondary because individual annualized claims are extremely noisy.
+
+```{r}
+plot_comparison(run)
+tab(run$metrics[, .(model, observed_annual, predicted_annual, weighted_mae, count_deviance, gamma_deviance)])
+plot_calibration(run)
+```
+
+Risk bands use saved training-prediction boundaries. Repeated boundaries merge; empty test bands are omitted. Both exposure and positive claims should be read alongside calibration.
+
+```{r}
+tab(run$calibration)
+plot_segments(run)
+tab(run$segments)
+```
+
+Segments below 50 positive claims or 500 policy-years are marked low support. These are descriptive project thresholds. Intervals show uncertainty, not a certification of fairness or a causal explanation.
+
+# Sensitivity and tail concentration
+
+```{r}
+tab(run$sensitivities[, .(variant, model, validation_champion, policies, exposure, positive_claims, deviance, oe)])
+tab(run$tail)
+```
+
+No-BonusMalus models use the original population. Count-consistent models use only policies whose original reported counts match linked positive records; this is selection on outcome reconciliation and changes the population. Cross-population score differences cannot isolate the effect of cleaning. Largest-claim removal is a diagnostic using the original prediction denominator. The primary comparison always evaluates uncapped losses.
+
+# Technical premiums and stress
+
+Annual premium P = (mu + F) / (1-v-m). Defaults assume F = EUR 25 per policy-year, v = 20%, m = 5%. The margin is a share of premium. Period premium is exposure × annual premium; this annualized fixed-expense convention does not establish duration-proportional acquisition costs. Taxes, unrepresented commissions, reinsurance, and investment income are excluded.
+
+Stressed loss = base loss × (1 + frequency shock) × (1 + severity shock). The combined +5% / +10% assumption gives a 1.155 multiplier. A selected segment's additional shocks multiply after the global shocks. These are assumptions, not forecasts or estimates of repair-cost inflation.
+
+```{r}
+tab(run$scenario_summary)
+plot_bridge(combined)
+```
+
+All scenario aggregates refer to the same test portfolio. Loss and premium changes differ because fixed expenses do not inflate with loss. Expected loss ratio is L/R; expense ratio is (F×E + v×R)/R; combined ratio is their sum. Zero revenue returns an unavailable result.
+
+# Rates under constraints
+
+The reference is unstressed M1 with the saved original expense assumptions. It does not change when the selected model or scenario changes. The candidate is the selected model's stressed premium. Default bounds are -10% and +15% of the reference. The engine clips k × candidate to those bounds and solves for k by bracketed bisection **only after** checking the feasible revenue interval.
+
+For the combined shock, indicated period revenue is **`r eur(combined$indicated_revenue)`**, collected revenue is **`r eur(combined$migration$revenue)`**, and shortfall is **`r eur(combined$migration$shortfall)`**. Excess revenue is **`r eur(combined$migration$excess)`**. Status: **`r combined$migration$status`**. The achieved revenue error is `r num(combined$migration$error, 6)` EUR against a `r num(combined$migration$tolerance_eur, 6)` EUR tolerance when feasible.
+
+```{r}
+plot_migration(combined)
+tab(data.frame(bound = c("Lower", "Upper"), policy_share = c(combined$migration$lower_policy_share, combined$migration$upper_policy_share),
+  exposure_share = c(combined$migration$lower_exposure_share, combined$migration$upper_exposure_share)))
+tab(combined$segments)
+```
+
+Positive cross-subsidy euros mean migrated revenue exceeds indication for that segment; negative means a deficit relative to modeled cost. The caps contain no evidence about retention, elasticity, or legal fairness. A different reference can change the outcome. In the two-policy check, EUR 400/600 references and EUR 480/720 indications with a +15% cap yield exactly EUR 50 shortfall.
+
+# Reproducibility and limits
+
+Run time: **`r num(run$runtime_seconds, 1)` seconds**, measured for acquisition/cache reads, preparation, all required fits, bootstrap evaluation, and artifact writing. Serialized in-memory run object: `r num(run$artifact_megabytes, 1)` MB; this is not peak process memory. CPU execution uses two data.table threads and no parallel model workers. The generated renv lockfile records R and package versions. Model and cohort fingerprints are validated when loading.
+
+The app reads cached artifacts and never fits or downloads data on launch. Exports include mode, model version, cohort hash, scenario parameters, reference version, and EUR units. Raw records and local model artifacts are excluded from Git. Aggregate reports are generated from the exact saved run.
+
+Historical data, no usable policy dates, potentially repeated people, uncertain quote-date feature timing, missing development information, and unknown expenses limit use. This is an actuarial research workbench, not a binding quote engine. Future deployment would require dated validation, actual premium and expense reconciliation, target maturity, monitoring, and insurer-specific approval.
+
+# Sources
+
+- [CASdatasets motor data definitions](https://dutangc.github.io/CASdatasets/reference/freMTPL.html)
+- [OpenML policy table 41214](https://www.openml.org/d/41214) and [severity table 41215](https://www.openml.org/d/41215), version 1; CC0 metadata captured on acquisition.
+- [scikit-learn insurance Tweedie example and EUR units](https://scikit-learn.org/stable/auto_examples/linear_model/plot_tweedie_regression_insurance_claims.html)
+- [R generalized linear models](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html)
+- [statmod Tweedie family](https://cran.r-project.org/package=statmod)
+- [renv reproducible environments](https://rstudio.github.io/renv/articles/renv.html)

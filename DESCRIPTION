@@ -1,0 +1,12 @@
+Package: ratelens
+Title: Motor Insurance Pricing and Stress Lab
+Version: 1.0.0
+Authors@R: person("Tushyaansh", "Pal", role = c("aut", "cre"))
+Description: Reproducible recorded-loss modeling, validation, technical pricing,
+    and constrained tariff migration with a local Shiny analyst workbench.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.4.0)
+Imports: data.table, digest, jsonlite, yaml, statmod, glm2, ggplot2, shiny,
+    bslib, htmltools, rmarkdown, knitr, renv
+Suggests: testthat

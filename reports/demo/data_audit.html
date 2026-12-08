@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <main>
+      <p class="eyebrow">RATELENS / DATA INTEGRITY</p>
+      <h1>The cohort, accounted for.</h1>
+      <p class="badge">SYNTHETIC DEMO</p>
+      <p>Recorded positive amounts are reconciled before any model is fitted. Audit flags may overlap and must not be added together.</p>
+      <h2>Policy and claim checks</h2>
+      <table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> issue </th>
+   <th style="text-align:left;"> records </th>
+   <th style="text-align:left;"> policies </th>
+   <th style="text-align:left;"> exposure </th>
+   <th style="text-align:left;"> known_positive_eur </th>
+   <th style="text-align:left;"> unit </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> duplicate_policy_id </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> conflicting_policy_id </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> identical_policy_duplicate </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> invalid_exposure </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> invalid_reported_count </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> unknown_claim_total </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> unusual_exposure </td>
+   <td style="text-align:left;"> 176 </td>
+   <td style="text-align:left;"> 176 </td>
+   <td style="text-align:left;"> 211.20 </td>
+   <td style="text-align:left;"> 78,441.73 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> reported_linked_mismatch </td>
+   <td style="text-align:left;"> 66 </td>
+   <td style="text-align:left;"> 66 </td>
+   <td style="text-align:left;"> 53.50 </td>
+   <td style="text-align:left;"> 53,679.76 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> all_excluded_policy_rows </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_orphan </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_missing_or_nonfinite </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_negative </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_zero </td>
+   <td style="text-align:left;"> 2 </td>
+   <td style="text-align:left;"> 2 </td>
+   <td style="text-align:left;"> 0.75 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+</tbody>
+</table>
+      <p>Known positive euros are not an estimate of missing amounts. Duplicate-policy exposure is counted in raw row audit only; modeling uses one eligible row per ID. No positive loss is capped.</p>
+      <h2>Mutually exclusive positive-money bridge</h2>
+      <table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> bucket </th>
+   <th style="text-align:left;"> claims </th>
+   <th style="text-align:left;"> euros </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> eligible </td>
+   <td style="text-align:left;"> 1,899 </td>
+   <td style="text-align:left;"> 6,135,571 </td>
+  </tr>
+</tbody>
+</table>
+      <h2>Locked policy partitions</h2>
+      <table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> split </th>
+   <th style="text-align:left;"> policies </th>
+   <th style="text-align:left;"> exposure </th>
+   <th style="text-align:left;"> positive_claims </th>
+   <th style="text-align:left;"> recorded_eur </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> training </td>
+   <td style="text-align:left;"> 9,547 </td>
+   <td style="text-align:left;"> 7,719.90 </td>
+   <td style="text-align:left;"> 1,101 </td>
+   <td style="text-align:left;"> 3,488,871 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> validation </td>
+   <td style="text-align:left;"> 3,180 </td>
+   <td style="text-align:left;"> 2,583.40 </td>
+   <td style="text-align:left;"> 393 </td>
+   <td style="text-align:left;"> 1,377,955 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> test </td>
+   <td style="text-align:left;"> 3,273 </td>
+   <td style="text-align:left;"> 2,662.15 </td>
+   <td style="text-align:left;"> 405 </td>
+   <td style="text-align:left;"> 1,268,745 </td>
+  </tr>
+</tbody>
+</table>
+      <h2>Reported versus linked positive counts</h2>
+      <table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Region </th>
+   <th style="text-align:left;"> policies </th>
+   <th style="text-align:left;"> mismatches </th>
+   <th style="text-align:left;"> exposure </th>
+   <th style="text-align:left;"> mismatch_exposure </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> R24 </td>
+   <td style="text-align:left;"> 3,216 </td>
+   <td style="text-align:left;"> 13 </td>
+   <td style="text-align:left;"> 2,575.90 </td>
+   <td style="text-align:left;"> 11.00 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R93 </td>
+   <td style="text-align:left;"> 3,183 </td>
+   <td style="text-align:left;"> 15 </td>
+   <td style="text-align:left;"> 2,587.15 </td>
+   <td style="text-align:left;"> 11.75 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R82 </td>
+   <td style="text-align:left;"> 3,154 </td>
+   <td style="text-align:left;"> 13 </td>
+   <td style="text-align:left;"> 2,575.80 </td>
+   <td style="text-align:left;"> 10.25 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R52 </td>
+   <td style="text-align:left;"> 3,237 </td>
+   <td style="text-align:left;"> 13 </td>
+   <td style="text-align:left;"> 2,641.25 </td>
+   <td style="text-align:left;"> 11.50 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R11 </td>
+   <td style="text-align:left;"> 3,210 </td>
+   <td style="text-align:left;"> 12 </td>
+   <td style="text-align:left;"> 2,585.35 </td>
+   <td style="text-align:left;"> 9.00 </td>
+  </tr>
+</tbody>
+</table>
+      <p>Missing links establish zero recorded positive amount, not no actual claim or settled liabilities. Invalid claim amounts exclude associated policies.</p>
+    </main>
+  </body>
+</html>

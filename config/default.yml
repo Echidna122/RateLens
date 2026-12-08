@@ -1,0 +1,51 @@
+seed: 2027
+schema_version: "ratelens-1"
+source:
+  provider: openml
+  frequency_id: 41214
+  severity_id: 41215
+  version: 1
+  currency: EUR
+split:
+  training: 0.60
+  validation: 0.20
+models:
+  spline_df: 3
+  category_min_policies: 100
+  category_min_claims: 5
+  tweedie_power: 1.5
+  selection_relative_tolerance: 0.01
+  selection_calibration_tolerance: 0.20
+reporting:
+  min_claims: 50
+  min_exposure: 500
+modes:
+  demo:
+    policies: 16000
+    bootstrap: 100
+  quick:
+    policies: 50000
+    bootstrap: 100
+  full:
+    bootstrap: 500
+expenses:
+  fixed: 25
+  variable: 0.20
+  margin: 0.05
+migration:
+  decrease: 0.10
+  increase: 0.15
+  relative_tolerance: 0.00000001
+scenarios:
+  - name: No shock
+    frequency: 0
+    severity: 0
+  - name: Severity +10%
+    frequency: 0
+    severity: 0.10
+  - name: Frequency +5%, severity +10%
+    frequency: 0.05
+    severity: 0.10
+  - name: Severity +20%
+    frequency: 0
+    severity: 0.20

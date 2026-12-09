@@ -3,7 +3,7 @@ title: "RateLens | From recorded claims to constrained rates"
 output:
   html_document:
     toc: true
-    toc_float: true
+    toc_float: false
     number_sections: true
     theme: null
     css: report.css
@@ -35,7 +35,7 @@ Confidence intervals are percentile paired policy bootstrap intervals (`r run$co
 
 # Provenance and target construction
 
-Provider: **`r run$provenance$provider`**. The source manifest is in `artifacts/` under this mode, with retrieval time, source identifiers, versions, schema, row counts, and SHA-256 hashes. OpenML version 1 policy and severity tables are one release pair. Their counts need not equal the current CASdatasets documentation.
+Provider: **`r run$provenance$provider`**. The source manifest is in `artifacts/` under this mode, with retrieval time, source identifiers, versions, schema, row counts, and SHA-256 hashes. OpenML version 1 policy and severity tables are one release pair. Their counts need not equal the current CASdatasets documentation. **Currency limitation:** the retrieved OpenML metadata and reviewed CASdatasets definition do not explicitly identify currency. EUR is retained as the brief's historical reporting convention, without conversion; independent source-level currency verification remains open. The scikit-learn example supports the dataset linkage, not currency verification.
 
 For policy i, exposure is e_i, N_positive is the number of linked strictly positive records, S_i is their sum, and annual recorded cost is y_i = S_i/e_i. Original ClaimNb is retained. Identical claim amounts are not deduplicated. Missing or negative amounts exclude the associated policy because its total is not known. Positive tail claims remain uncapped. Exposure above one or below 0.01 years is flagged and preserved when positive.
 
@@ -152,4 +152,5 @@ Historical data, no usable policy dates, potentially repeated people, uncertain 
 - [scikit-learn insurance Tweedie example and EUR units](https://scikit-learn.org/stable/auto_examples/linear_model/plot_tweedie_regression_insurance_claims.html)
 - [R generalized linear models](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html)
 - [statmod Tweedie family](https://cran.r-project.org/package=statmod)
+- [glm2 monotone step-halving solver](https://search.r-project.org/CRAN/refmans/glm2/html/glm.fit2.html), used for nonconvergent standard Tweedie IRLS without changing the target, formula, or split.
 - [renv reproducible environments](https://rstudio.github.io/renv/articles/renv.html)

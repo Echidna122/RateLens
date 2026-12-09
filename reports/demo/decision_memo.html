@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RateLens | Decision memo</title><style>:root{--navy:#132f3c;--teal:#008579;--muted:#5e727b;--line:#dce5e5}body{font-family:Segoe UI,Arial,sans-serif;color:var(--navy);background:#f6f8f7;line-height:1.65;margin:0}main,.main-container{max-width:1080px;margin:36px auto;background:white;padding:42px 56px;border:1px solid var(--line);border-radius:12px}h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:18px 0 26px}h2{font-size:25px;margin-top:34px;letter-spacing:-.4px}h3{font-size:19px}p{max-width:85ch}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal)}.badge{display:inline-block;font-size:11px;font-weight:700;padding:5px 10px;color:#715617;background:#fbf3da;border-radius:5px}.callout{padding:20px 24px;border-left:4px solid var(--teal);background:#edf7f4;font-size:18px}.footnote{color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:12px;margin-top:30px}table{border-collapse:collapse;width:100%;font-size:12px;margin:22px 0;display:block;overflow-x:auto}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#edf3f3;color:var(--navy);font-weight:600}tr:nth-child(even){background:#f9fbfb}a{color:var(--teal)}pre{background:#f0f5f5;padding:16px;border-radius:6px;overflow:auto}img{max-width:100%}.memo-page{min-height:880px;box-sizing:border-box}.memo-page+.memo-page{border-top:1px solid var(--line);padding-top:32px}.memo-page h1{font-size:34px}.memo-page p{font-size:14px}.memo-page table{font-size:11px}.memo-page td,.memo-page th{padding:8px}.memo-page .footnote{font-size:10px}@media(max-width:700px){main,.main-container{margin:0;padding:24px 18px;border:0}h1{font-size:30px}table{font-size:11px}.memo-page{min-height:0}}@media print{@page{size:A4;margin:15mm}body{background:white}main,.main-container{margin:0;padding:0;border:0;max-width:none}.memo-page{display:flow-root;height:255mm;min-height:0;position:relative;break-after:page}.memo-page:last-child{break-after:auto}.memo-page+.memo-page{border:0;padding-top:0}.memo-page .footnote{position:absolute;bottom:0}.memo-page h1{font-size:28px}.memo-page h2{font-size:20px;margin-top:20px}.memo-page p{font-size:12px;line-height:1.6}table{display:table}a{text-decoration:none}}</style></head><body><main><section class="memo-page">
+  <p class="eyebrow">RATELENS / DECISION NOTE / 01</p>
+  <h1>A price is only useful if its assumptions are visible.</h1>
+  <p class="badge">SYNTHETIC DEMO</p>
+  <h2>Validation-selected model: M1</h2>
+  <p>The fixed validation rule selected M1 before the test partition was evaluated. Held-out weighted Tweedie deviance is 113.889 and recorded-to-predicted loss is 1.058 with a conditional 95% interval of 0.876 to 1.374 .</p>
+  <table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> model </th>
+   <th style="text-align:left;"> deviance </th>
+   <th style="text-align:left;"> oe </th>
+   <th style="text-align:left;"> oe_low </th>
+   <th style="text-align:left;"> oe_high </th>
+   <th style="text-align:left;"> difference_low </th>
+   <th style="text-align:left;"> difference_high </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> M0 </td>
+   <td style="text-align:left;"> 122.351 </td>
+   <td style="text-align:left;"> 1.055 </td>
+   <td style="text-align:left;"> 0.869 </td>
+   <td style="text-align:left;"> 1.357 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.000 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> M1 </td>
+   <td style="text-align:left;"> 113.889 </td>
+   <td style="text-align:left;"> 1.058 </td>
+   <td style="text-align:left;"> 0.876 </td>
+   <td style="text-align:left;"> 1.374 </td>
+   <td style="text-align:left;"> -16.208 </td>
+   <td style="text-align:left;"> -3.754 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> M2 </td>
+   <td style="text-align:left;"> 115.182 </td>
+   <td style="text-align:left;"> 1.041 </td>
+   <td style="text-align:left;"> 0.863 </td>
+   <td style="text-align:left;"> 1.351 </td>
+   <td style="text-align:left;"> -15.539 </td>
+   <td style="text-align:left;"> -1.852 </td>
+  </tr>
+</tbody>
+</table>
+  <p>Score differences are paired differences from M0. An interval crossing zero is inconclusive evidence of better held-out deviance. Selection is a development decision, not a claim that the test winner was chosen.</p>
+  <h2>What the model estimates</h2>
+  <p>Historical recorded positive linked amounts per policy-year in EUR. It does not estimate ultimate liabilities, current market prices, or observed profitability.</p>
+  <p>Test portfolio: 3,273 policies; 2,662.2 policy-years; 405 positive recorded claims.</p>
+  <p class="footnote">Run rl1-dc1e86da248f | cohort 86eeb3370112c723 | evidence: research_report.html and results.json | page 1 of 2</p>
+</section>
+<section class="memo-page">
+  <p class="eyebrow">RATELENS / DECISION NOTE / 02</p>
+  <h1>Can the indicated revenue be collected?</h1>
+  <h2>Illustrative combined shock</h2>
+  <p>Assume frequency +5%, severity +10%, EUR 25 annual fixed expense, 20% variable expense, and a 5% margin share of premium. Loss cost increases by 15.5%. The reference is the original M1 tariff; individual changes are limited to -10% / +15%.</p>
+  <p class="callout">Indicated revenue: €1,935,624 . Collectable revenue: €1,935,624 . Shortfall: €0 . Excess: €0 . Feasible: yes .</p>
+  <p>At those constrained rates the expected combined ratio is 95.0% and the assumed underwriting margin is 5.0% . These are model-based quantities.</p>
+  <h2>Decision and remaining validation</h2>
+  <p>Use the selected model as an educational analytical baseline. A binding insurer tariff needs verified quote-date predictors, dated validation, actual expenses and premium, loss development, underwriting review, and operational controls.</p>
+  <p>BonusMalus timing is uncertain. Review the exclusion sensitivity. The count-consistent cohort changes the population, so its results do not identify a causal reconciliation effect. Tail losses can dominate aggregate calibration.</p>
+  <p>The bootstrap captures evaluation-sample variability conditional on fitted models. It omits parameter uncertainty and customer behavior. Rate caps constrain changes; they do not guarantee fairness or retention.</p>
+  <p class="footnote">SYNTHETIC DEMO | rl1-dc1e86da248f | page 2 of 2</p>
+</section></main></body></html>

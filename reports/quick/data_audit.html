@@ -1,0 +1,345 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RateLens | Data audit</title><style>:root{--navy:#132f3c;--teal:#008579;--muted:#5e727b;--line:#dce5e5}body{font-family:Segoe UI,Arial,sans-serif;color:var(--navy);background:#f6f8f7;line-height:1.65;margin:0}main,.main-container{max-width:1080px;margin:36px auto;background:white;padding:42px 56px;border:1px solid var(--line);border-radius:12px}h1{font-size:40px;line-height:1.15;letter-spacing:-1.2px;margin:18px 0 26px}h2{font-size:25px;margin-top:34px;letter-spacing:-.4px}h3{font-size:19px}p{max-width:85ch}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal)}.badge{display:inline-block;font-size:11px;font-weight:700;padding:5px 10px;color:#715617;background:#fbf3da;border-radius:5px}.callout{padding:20px 24px;border-left:4px solid var(--teal);background:#edf7f4;font-size:18px}.footnote{color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding-top:12px;margin-top:30px}table{border-collapse:collapse;width:100%;font-size:12px;margin:22px 0;display:block;overflow-x:auto}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#edf3f3;color:var(--navy);font-weight:600}tr:nth-child(even){background:#f9fbfb}a{color:var(--teal)}pre{background:#f0f5f5;padding:16px;border-radius:6px;overflow:auto}img{max-width:100%}.memo-page{min-height:880px;box-sizing:border-box}.memo-page+.memo-page{border-top:1px solid var(--line);padding-top:32px}.memo-page h1{font-size:34px}.memo-page p{font-size:14px}.memo-page table{font-size:11px}.memo-page td,.memo-page th{padding:8px}.memo-page .footnote{font-size:10px}@media(max-width:700px){main,.main-container{margin:0;padding:24px 18px;border:0}h1{font-size:30px}table{font-size:11px}.memo-page{min-height:0}}@media print{@page{size:A4;margin:15mm}body{background:white}main,.main-container{margin:0;padding:0;border:0;max-width:none}.memo-page{display:flow-root;height:255mm;min-height:0;position:relative;break-after:page}.memo-page:last-child{break-after:auto}.memo-page+.memo-page{border:0;padding-top:0}.memo-page .footnote{position:absolute;bottom:0}.memo-page h1{font-size:28px}.memo-page h2{font-size:20px;margin-top:20px}.memo-page p{font-size:12px;line-height:1.6}table{display:table}a{text-decoration:none}}</style></head><body><main><p class="eyebrow">RATELENS / DATA INTEGRITY</p>
+<h1>The cohort, accounted for.</h1>
+<p class="badge">REAL DATA / DEVELOPMENT SAMPLE</p>
+<p>Recorded positive amounts are reconciled before any model is fitted. Audit flags may overlap and must not be added together. EUR is the exercise's reporting convention; the retrieved OpenML metadata does not explicitly verify currency.</p>
+<h2>Policy and claim checks</h2>
+<table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> issue </th>
+   <th style="text-align:left;"> records </th>
+   <th style="text-align:left;"> policies </th>
+   <th style="text-align:left;"> exposure </th>
+   <th style="text-align:left;"> known_positive_eur </th>
+   <th style="text-align:left;"> unit </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> duplicate_policy_id </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> conflicting_policy_id </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> identical_policy_duplicate </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> invalid_exposure </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> invalid_reported_count </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> unknown_claim_total </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> unusual_exposure </td>
+   <td style="text-align:left;"> 591 </td>
+   <td style="text-align:left;"> 591 </td>
+   <td style="text-align:left;"> 98.453 </td>
+   <td style="text-align:left;"> 13,012.93 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> reported_linked_mismatch </td>
+   <td style="text-align:left;"> 712 </td>
+   <td style="text-align:left;"> 712 </td>
+   <td style="text-align:left;"> 369.021 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> all_excluded_policy_rows </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> policy rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_orphan </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_missing_or_nonfinite </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_negative </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> claim_zero </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0 </td>
+   <td style="text-align:left;"> 0.000 </td>
+   <td style="text-align:left;"> 0.00 </td>
+   <td style="text-align:left;"> claim rows </td>
+  </tr>
+</tbody>
+</table>
+<p>Known positive euros are not an estimate of missing amounts. Duplicate-policy exposure is counted in raw row audit only; modeling uses one eligible row per ID. No positive loss is capped.</p>
+<h2>Mutually exclusive positive-money bridge</h2>
+<table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> bucket </th>
+   <th style="text-align:left;"> claims </th>
+   <th style="text-align:left;"> euros </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> eligible </td>
+   <td style="text-align:left;"> 1,937 </td>
+   <td style="text-align:left;"> 4,455,934 </td>
+  </tr>
+</tbody>
+</table>
+<h2>Locked policy partitions</h2>
+<table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> split </th>
+   <th style="text-align:left;"> policies </th>
+   <th style="text-align:left;"> exposure </th>
+   <th style="text-align:left;"> positive_claims </th>
+   <th style="text-align:left;"> recorded_eur </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> validation </td>
+   <td style="text-align:left;"> 10,034 </td>
+   <td style="text-align:left;"> 5,300.997 </td>
+   <td style="text-align:left;"> 396 </td>
+   <td style="text-align:left;"> 569,593.7 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> training </td>
+   <td style="text-align:left;"> 30,009 </td>
+   <td style="text-align:left;"> 15,788.039 </td>
+   <td style="text-align:left;"> 1,141 </td>
+   <td style="text-align:left;"> 3,234,567.1 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> test </td>
+   <td style="text-align:left;"> 9,957 </td>
+   <td style="text-align:left;"> 5,264.886 </td>
+   <td style="text-align:left;"> 400 </td>
+   <td style="text-align:left;"> 651,772.9 </td>
+  </tr>
+</tbody>
+</table>
+<h2>Reported versus linked positive counts</h2>
+<table>
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Region </th>
+   <th style="text-align:left;"> policies </th>
+   <th style="text-align:left;"> mismatches </th>
+   <th style="text-align:left;"> exposure </th>
+   <th style="text-align:left;"> mismatch_exposure </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> R72 </td>
+   <td style="text-align:left;"> 2,296 </td>
+   <td style="text-align:left;"> 26 </td>
+   <td style="text-align:left;"> 1,046.991 </td>
+   <td style="text-align:left;"> 7.690 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R24 </td>
+   <td style="text-align:left;"> 11,998 </td>
+   <td style="text-align:left;"> 218 </td>
+   <td style="text-align:left;"> 7,704.168 </td>
+   <td style="text-align:left;"> 167.540 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R31 </td>
+   <td style="text-align:left;"> 1,980 </td>
+   <td style="text-align:left;"> 11 </td>
+   <td style="text-align:left;"> 828.319 </td>
+   <td style="text-align:left;"> 4.780 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R94 </td>
+   <td style="text-align:left;"> 337 </td>
+   <td style="text-align:left;"> 8 </td>
+   <td style="text-align:left;"> 135.636 </td>
+   <td style="text-align:left;"> 3.310 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R11 </td>
+   <td style="text-align:left;"> 5,228 </td>
+   <td style="text-align:left;"> 114 </td>
+   <td style="text-align:left;"> 2,240.496 </td>
+   <td style="text-align:left;"> 35.264 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R93 </td>
+   <td style="text-align:left;"> 5,781 </td>
+   <td style="text-align:left;"> 62 </td>
+   <td style="text-align:left;"> 2,578.951 </td>
+   <td style="text-align:left;"> 15.708 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R26 </td>
+   <td style="text-align:left;"> 828 </td>
+   <td style="text-align:left;"> 8 </td>
+   <td style="text-align:left;"> 397.345 </td>
+   <td style="text-align:left;"> 2.840 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R91 </td>
+   <td style="text-align:left;"> 2,550 </td>
+   <td style="text-align:left;"> 35 </td>
+   <td style="text-align:left;"> 1,049.896 </td>
+   <td style="text-align:left;"> 12.548 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R82 </td>
+   <td style="text-align:left;"> 6,232 </td>
+   <td style="text-align:left;"> 56 </td>
+   <td style="text-align:left;"> 3,296.567 </td>
+   <td style="text-align:left;"> 24.903 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R52 </td>
+   <td style="text-align:left;"> 2,939 </td>
+   <td style="text-align:left;"> 36 </td>
+   <td style="text-align:left;"> 1,650.301 </td>
+   <td style="text-align:left;"> 17.760 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R73 </td>
+   <td style="text-align:left;"> 1,211 </td>
+   <td style="text-align:left;"> 18 </td>
+   <td style="text-align:left;"> 484.598 </td>
+   <td style="text-align:left;"> 6.790 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R41 </td>
+   <td style="text-align:left;"> 970 </td>
+   <td style="text-align:left;"> 13 </td>
+   <td style="text-align:left;"> 609.808 </td>
+   <td style="text-align:left;"> 3.600 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R53 </td>
+   <td style="text-align:left;"> 3,061 </td>
+   <td style="text-align:left;"> 51 </td>
+   <td style="text-align:left;"> 1,991.830 </td>
+   <td style="text-align:left;"> 40.050 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R22 </td>
+   <td style="text-align:left;"> 553 </td>
+   <td style="text-align:left;"> 7 </td>
+   <td style="text-align:left;"> 245.676 </td>
+   <td style="text-align:left;"> 1.728 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R54 </td>
+   <td style="text-align:left;"> 1,348 </td>
+   <td style="text-align:left;"> 11 </td>
+   <td style="text-align:left;"> 791.410 </td>
+   <td style="text-align:left;"> 6.970 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R21 </td>
+   <td style="text-align:left;"> 237 </td>
+   <td style="text-align:left;"> 4 </td>
+   <td style="text-align:left;"> 91.588 </td>
+   <td style="text-align:left;"> 1.600 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R42 </td>
+   <td style="text-align:left;"> 163 </td>
+   <td style="text-align:left;"> 4 </td>
+   <td style="text-align:left;"> 86.289 </td>
+   <td style="text-align:left;"> 1.770 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R25 </td>
+   <td style="text-align:left;"> 816 </td>
+   <td style="text-align:left;"> 14 </td>
+   <td style="text-align:left;"> 497.147 </td>
+   <td style="text-align:left;"> 9.830 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R74 </td>
+   <td style="text-align:left;"> 347 </td>
+   <td style="text-align:left;"> 8 </td>
+   <td style="text-align:left;"> 190.564 </td>
+   <td style="text-align:left;"> 1.840 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R43 </td>
+   <td style="text-align:left;"> 109 </td>
+   <td style="text-align:left;"> 1 </td>
+   <td style="text-align:left;"> 41.130 </td>
+   <td style="text-align:left;"> 0.540 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R83 </td>
+   <td style="text-align:left;"> 390 </td>
+   <td style="text-align:left;"> 3 </td>
+   <td style="text-align:left;"> 168.857 </td>
+   <td style="text-align:left;"> 1.090 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> R23 </td>
+   <td style="text-align:left;"> 626 </td>
+   <td style="text-align:left;"> 4 </td>
+   <td style="text-align:left;"> 226.356 </td>
+   <td style="text-align:left;"> 0.870 </td>
+  </tr>
+</tbody>
+</table>
+<p>Missing links establish zero recorded positive amount, not no actual claim or settled liabilities. Invalid claim amounts exclude associated policies.</p></main></body></html>

@@ -6,7 +6,7 @@ loaded <- tryCatch({
   list(run = run, models = models)
 }, error = identity)
 if (inherits(loaded, "error")) {
-  shiny::shinyApp(shiny::fluidPage(bslib::bs_theme(), shiny::div(style = "max-width:680px;margin:10vh auto",
+  shiny::shinyApp(shiny::fluidPage(theme = bslib::bs_theme(), shiny::div(style = "max-width:680px;margin:10vh auto",
     shiny::h1("RateLens"), shiny::h2("Build the evidence first."), shiny::p(conditionMessage(loaded)),
     shiny::pre(paste("Rscript scripts/bootstrap.R", paste("Rscript scripts/run_pipeline.R --mode", mode),
       paste("Rscript scripts/render_report.R --mode", mode), sep = "\n")))), function(input, output, session) {})

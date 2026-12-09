@@ -21,6 +21,8 @@ acquire_data <- function(config) {
     manifest <- jsonlite::read_json(manifest_path, simplifyVector = TRUE)
     for (item in manifest$files) {
       assert(identical(hash_file(item$path), item$sha256), paste("Raw file changed:", item$path))
+      metadata_path <- file.path(folder, paste0(item$id, ".json"))
+      assert(identical(hash_file(metadata_path), item$metadata_sha256), "Raw source metadata changed.")
     }
   } else {
     entries <- list()
@@ -45,7 +47,8 @@ acquire_data <- function(config) {
     }
     manifest <- list(provider = "OpenML", release = "41214-v1 + 41215-v1",
       retrieved_at_utc = format(Sys.time(), tz = "UTC", usetz = TRUE), currency = "EUR",
-      currency_evidence = "https://scikit-learn.org/stable/auto_examples/linear_model/plot_tweedie_regression_insurance_claims.html",
+      currency_status = "EUR reporting convention from build brief; not explicit in retrieved source metadata",
+      currency_verified = FALSE,
       source_documentation = "https://dutangc.github.io/CASdatasets/reference/freMTPL.html",
       files = entries)
     write_json(manifest, manifest_path)

@@ -1,15 +1,17 @@
 fit_checked_glm <- function(formula, data, family, weights = NULL, offset = NULL) {
   message("  Fitting ", family$family, " / ", all.vars(formula)[1L])
   warnings <- character()
-  fit <- withCallingHandlers(do.call(stats::glm, list(formula = formula, data = data, family = family,
+  fit <- tryCatch(withCallingHandlers(do.call(stats::glm, list(formula = formula, data = data, family = family,
     weights = weights, offset = offset, control = stats::glm.control(maxit = 200),
     model = FALSE, x = FALSE, y = FALSE)), warning = function(w) {
       warnings <<- c(warnings, conditionMessage(w)); invokeRestart("muffleWarning")
-    })
-  if (!isTRUE(fit$converged)) {
+    }), error = identity)
+  if (inherits(fit, "error") || !isTRUE(fit$converged)) {
     message("  Standard IRLS did not converge; retrying the same model with monotone step-halving.")
     fit <- do.call(stats::glm, list(formula = formula, data = data, family = family,
       weights = weights, offset = offset, method = glm2::glm.fit2,
+      mustart = if (inherits(fit, "error")) rep(weighted.mean(data[[all.vars(formula)[1L]]],
+        weights %||% rep(1, nrow(data))), nrow(data)) else NULL,
       control = stats::glm.control(maxit = 200), model = FALSE, x = FALSE, y = FALSE))
     warnings <- c(warnings, "Standard IRLS did not converge; glm2 monotone step-halving used.")
   }

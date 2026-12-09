@@ -7,19 +7,18 @@ html_table <- function(x, digits = 3) {
 }
 
 write_html_document <- function(title, body, path) {
-  doc <- htmltools::tags$html(lang = "en",
-    htmltools::tags$head(htmltools::tags$meta(charset = "utf-8"),
-      htmltools::tags$meta(name = "viewport", content = "width=device-width, initial-scale=1"),
-      htmltools::tags$title(title), htmltools::tags$style(htmltools::HTML(report_css()))),
-    htmltools::tags$body(htmltools::tags$main(body)))
-  writeLines(paste0("<!doctype html>\n", as.character(doc)), path, useBytes = TRUE)
+  doc <- paste0('<!doctype html><html lang="en"><head><meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>',
+    htmltools::htmlEscape(title), '</title><style>', report_css(), '</style></head><body><main>',
+    as.character(htmltools::tagList(body)), '</main></body></html>')
+  writeLines(doc, path, useBytes = TRUE)
 }
 
 write_audit_report <- function(audit, split, mode, path) {
   t <- htmltools::tags
   write_html_document("RateLens | Data audit", list(t$p(class = "eyebrow", "RATELENS / DATA INTEGRITY"),
     t$h1("The cohort, accounted for."), t$p(class = "badge", mode_label(mode)),
-    t$p("Recorded positive amounts are reconciled before any model is fitted. Audit flags may overlap and must not be added together."),
+    t$p("Recorded positive amounts are reconciled before any model is fitted. Audit flags may overlap and must not be added together. EUR is the exercise's reporting convention; the retrieved OpenML metadata does not explicitly verify currency."),
     t$h2("Policy and claim checks"), html_table(audit$audit),
     t$p("Known positive euros are not an estimate of missing amounts. Duplicate-policy exposure is counted in raw row audit only; modeling uses one eligible row per ID. No positive loss is capped."),
     t$h2("Mutually exclusive positive-money bridge"), html_table(audit$money),
@@ -135,6 +134,8 @@ write_decision_memo <- function(run, path) {
 render_outputs <- function(mode) {
   run <- load_run(mode)
   destination <- file.path("reports", mode)
+  write_audit_report(list(audit = run$audit, money = run$money,
+    mismatch_segments = run$mismatch_segments), run$split, mode, file.path(destination, "data_audit.html"))
   dir.create(file.path(destination, "figures"), recursive = TRUE, showWarnings = FALSE)
   combined <- calculate_scenario(run, run$selection$model, .05, .1)
   plots <- list(calibration = plot_calibration(run), comparison = plot_comparison(run),

@@ -61,9 +61,9 @@ make_app_ui <- function(run, models) {
               shiny::div(class = "two-columns",
                 app_panel("A cohort you can account for", "From source records to eligible policies", shiny::uiOutput("cohort_bridge")),
                 app_panel("From risk to a rate decision", "One connected analytical workflow",
-                  shiny::div(class = "workflow", shiny::span("01", shiny::strong("Estimate loss"), shiny::small("Frequency × severity, or direct Tweedie")),
-                    shiny::span("02", shiny::strong("Price the assumptions"), shiny::small("Expenses, margin, and stress")),
-                    shiny::span("03", shiny::strong("Test the constraints"), shiny::small("Revenue adequacy under individual caps"))))),
+                  shiny::div(class = "workflow", shiny::span("01", shiny::strong("Estimate loss"), shiny::tags$small("Frequency × severity, or direct Tweedie")),
+                    shiny::span("02", shiny::strong("Price the assumptions"), shiny::tags$small("Expenses, margin, and stress")),
+                    shiny::span("03", shiny::strong("Test the constraints"), shiny::tags$small("Revenue adequacy under individual caps"))))),
               shiny::div(class = "notice", "Historical recorded amounts are not ultimate liabilities. All premium indications are illustrative.")),
             shiny::tabPanel("Evidence", value = "evidence",
               page_heading("02 / MODEL EVIDENCE", "Trust is a model output, too.",
@@ -162,6 +162,7 @@ make_app_ui <- function(run, models) {
 }
 
 make_app_server <- function(run, models) {
+  report_path <- file.path(root, "reports", run$mode, "research_report.html")
   function(input, output, session) {
     for (id in c("overview", "evidence", "policy", "stress", "migration", "method")) local({
       page <- id
@@ -290,10 +291,10 @@ make_app_server <- function(run, models) {
     output$premium_change <- shiny::renderText(pct(applied()$indicated_revenue / applied()$base_premium - 1))
     output$stress_bridge <- shiny::renderPlot(plot_bridge(applied()), res = 110)
     ratio_ui <- function(r) shiny::div(class = "ratio-grid",
-      shiny::div(shiny::small("Expected loss ratio"), shiny::strong(if (r$available) pct(r$loss_ratio) else "Unavailable")),
-      shiny::div(shiny::small("Assumed expense ratio"), shiny::strong(if (r$available) pct(r$expense_ratio) else "Unavailable")),
-      shiny::div(shiny::small("Combined ratio"), shiny::strong(if (r$available) pct(r$combined_ratio) else "Unavailable")),
-      shiny::div(shiny::small("Expected margin"), shiny::strong(if (r$available) pct(r$margin) else "Unavailable")))
+      shiny::div(shiny::tags$small("Expected loss ratio"), shiny::strong(if (r$available) pct(r$loss_ratio) else "Unavailable")),
+      shiny::div(shiny::tags$small("Assumed expense ratio"), shiny::strong(if (r$available) pct(r$expense_ratio) else "Unavailable")),
+      shiny::div(shiny::tags$small("Combined ratio"), shiny::strong(if (r$available) pct(r$combined_ratio) else "Unavailable")),
+      shiny::div(shiny::tags$small("Expected margin"), shiny::strong(if (r$available) pct(r$margin) else "Unavailable")))
     output$stress_ratios <- shiny::renderUI(ratio_ui(applied()$reference_ratios))
     shiny::observeEvent(input$apply_caps, {
       p <- applied()$params; p$decrease <- input$decrease_cap / 100; p$increase <- input$increase_cap / 100
@@ -344,12 +345,12 @@ make_app_server <- function(run, models) {
       content = function(file) write_table(applied()$table, file), contentType = "text/csv")
     output$report_download <- shiny::downloadHandler(filename = function() paste0("ratelens-", run$mode, "-research.html"),
       content = function(file) {
-        path <- file.path("reports", run$mode, "research_report.html")
+        path <- report_path
         assert(file.exists(path), "Render the research report first: Rscript scripts/render_report.R --mode demo")
         file.copy(path, file)
       }, contentType = "text/html")
     output$source_info <- shiny::renderUI(shiny::tagList(shiny::span(class = "mode-badge", mode_label(run$mode)),
-      shiny::p(run$provenance$provider), shiny::p("Recorded claim amounts in historical EUR. Data versions and hashes are saved with this run."),
+      shiny::p(run$provenance$provider), shiny::p("EUR is the brief's historical reporting convention; retrieved source metadata does not explicitly verify currency. No conversion is applied. Data versions and hashes are saved with this run."),
       shiny::p(shiny::a("CASdatasets definitions ↗", href = "https://dutangc.github.io/CASdatasets/reference/freMTPL.html", target = "_blank", rel = "noopener")),
       shiny::p(shiny::a("OpenML policy source ↗", href = "https://www.openml.org/d/41214", target = "_blank", rel = "noopener")),
       shiny::p(shiny::a("OpenML severity source ↗", href = "https://www.openml.org/d/41215", target = "_blank", rel = "noopener"))))

@@ -57,7 +57,9 @@ transform_features <- function(pp, data) {
     assert(all(x >= 0), paste(name, "cannot be negative."))
     if (spec$missing_indicator) out[[paste0(name, "_missing")]] <- as.integer(missing)
     if (name %in% names(pp$splines)) {
-      b <- predict(pp$splines[[name]], x)
+      saved <- pp$splines[[name]]
+      b <- splines::ns(x, knots = attr(saved, "knots"), Boundary.knots = attr(saved, "Boundary.knots"),
+                      intercept = attr(saved, "intercept"))
       for (j in seq_len(ncol(b))) out[[paste0(name, "_s", j)]] <- b[, j]
     } else out[[name]] <- if (name == "Density") log1p(x) else x
   }

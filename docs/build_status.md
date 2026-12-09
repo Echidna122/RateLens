@@ -51,3 +51,10 @@ Explicit currency verification is unresolved. Retrieved OpenML metadata and revi
 - docs/screenshots: synthetic UI screenshots, avoiding real-record redistribution.
 
 Metadata and presentation repairs did not change full-data fitted coefficients or champion selection. Code comments are minimal; methodological explanations live in the documentation.
+
+## Interface revision
+
+Simplified navigation, typography, metrics, and panel styling. Secondary policy and expense controls are expandable. All six screens were checked at 1366px and 390px widths with no page overflow or Shiny output errors; wide tables scroll within their containers. Existing app and core tests passed. Updated demo screenshots are in docs/screenshots.
+
+
+The subsequent dark revision uses a near-black green palette, lime accents, monospaced figures, and dark chart rendering in the app. Report charts retain their light defaults. All six screens passed desktop and mobile overflow/error checks; the existing app and core suite passed.

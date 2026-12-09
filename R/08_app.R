@@ -9,30 +9,28 @@ app_panel <- function(title, subtitle = NULL, ..., class = "") {
     if (!is.null(subtitle)) shiny::p(subtitle)), ...)
 }
 
-page_heading <- function(kicker, title, subtitle) shiny::div(class = "page-heading",
-  shiny::p(class = "eyebrow", kicker), shiny::h1(title), shiny::p(class = "page-subtitle", subtitle))
+page_heading <- function(title, subtitle) shiny::div(class = "page-heading",
+  shiny::h1(title), shiny::p(class = "page-subtitle", subtitle))
 
 make_app_ui <- function(run, models) {
-  nav <- function(id, number, label) shiny::actionLink(paste0("go_", id),
-    shiny::tagList(shiny::span(class = "nav-number", number), shiny::span(label)), class = "nav-item")
+  nav <- function(id, label) shiny::actionLink(paste0("go_", id),
+    shiny::span(label), class = "nav-item")
   groups <- names(models$preprocessing$categories)
   profile <- run$portfolio[1L]
-  theme <- bslib::bs_theme(version = 5, bg = "#f5f7f8", fg = "#173442", primary = "#008579",
-    base_font = "Segoe UI, Arial, sans-serif", border_radius = "8px")
+  theme <- bslib::bs_theme(version = 5, bg = "#0c100b", fg = "#e8ece5", primary = "#c3ff59",
+    base_font = "Segoe UI, Arial, sans-serif", border_radius = "0px")
   shiny::fluidPage(theme = theme,
     shiny::tags$head(shiny::tags$title("RateLens | Pricing & stress lab"),
-      shiny::tags$link(rel = "stylesheet", type = "text/css", href = "styles.css"),
+      shiny::tags$link(rel = "stylesheet", type = "text/css", href = "styles.css?v=3"),
       shiny::tags$script(src = "app.js")),
     shiny::div(class = "app-shell",
       shiny::tags$aside(class = "sidebar", `aria-label` = "Main navigation",
-        shiny::div(class = "brand", shiny::span(class = "brand-symbol", "r"),
-          shiny::div(shiny::strong("RateLens"), shiny::span(class = "brand-caption", "PRICING & STRESS LAB"))),
-        shiny::div(class = "workspace-label", "ANALYST WORKSPACE"),
-        shiny::tags$nav(nav("overview", "01", "Portfolio overview"), nav("evidence", "02", "Model evidence"),
-          nav("policy", "03", "Policy pricing"), nav("stress", "04", "Stress & adequacy"),
-          nav("migration", "05", "Rate migration"), nav("method", "06", "Data & methodology")),
-        shiny::div(class = "sidebar-bottom", shiny::span(class = "small-dot"), " LOCAL RESEARCH WORKBENCH",
-          shiny::p("Recorded claims. Explicit assumptions. Traceable decisions."))),
+        shiny::div(class = "brand", shiny::strong("RateLens"),
+          shiny::span(class = "brand-caption", "Motor pricing")),
+        shiny::tags$nav(nav("overview", "Portfolio"), nav("evidence", "Models"),
+          nav("policy", "Pricing"), nav("stress", "Stress test"),
+          nav("migration", "Migration"), nav("method", "Methodology")),
+        shiny::div(class = "sidebar-bottom", "Research edition", shiny::p("French motor liability"))),
       shiny::div(class = "main-shell",
         shiny::tags$header(class = "topbar", shiny::div(class = "breadcrumb", "Motor insurance", shiny::span("/"), "French MTPL"),
           shiny::div(class = "topbar-right", shiny::span(class = if (run$mode == "demo") "mode-badge demo" else "mode-badge", mode_label(run$mode)),
@@ -41,40 +39,36 @@ make_app_ui <- function(run, models) {
           shiny::uiOutput("scenario_error"),
           shiny::tabsetPanel(id = "screen", type = "hidden",
             shiny::tabPanel("Overview", value = "overview",
-              page_heading("01 / PORTFOLIO OVERVIEW", "Every premium starts with evidence.",
-                "Follow the portfolio from recorded claims to a defensible technical price."),
+              page_heading("Portfolio overview",
+                "Recorded claims and model estimates for the test portfolio."),
               shiny::div(class = "metrics-grid",
-                app_metric("POLICIES IN HOLDOUT", "n_policies", "Locked test portfolio"),
-                app_metric("EXPOSURE", "exposure", "Policy-years of observed exposure"),
-                app_metric("RECORDED LOSSES", "losses", "Positive linked amounts · historical EUR"),
-                app_metric("OBSERVED / EXPECTED", "oe", "Selected model · ratio of portfolio sums", TRUE)),
+                app_metric("Policies", "n_policies", "Locked test portfolio"),
+                app_metric("Exposure", "exposure", "Policy-years of observed exposure"),
+                app_metric("Recorded losses", "losses", "Positive linked amounts · historical EUR"),
+                app_metric("Observed / expected", "oe", "Selected model · ratio of portfolio sums", TRUE)),
               shiny::div(class = "overview-grid",
-                app_panel("Does predicted risk track recorded cost?", "Test calibration · annual cost by training-defined risk band",
+                app_panel("Calibration", "Annual recorded and predicted cost by risk band",
                   shiny::plotOutput("overview_calibration", height = "285px"),
                   shiny::p(class = "chart-footnote", "Recorded losses are noisy. Read calibration alongside exposure, claims, and uncertainty.")),
-                shiny::div(class = "decision-panel", shiny::span(class = "pill", "VALIDATION-SELECTED"),
+                shiny::div(class = "decision-panel", shiny::span(class = "pill", "Selected model"),
                   shiny::h2(shiny::textOutput("champion_name")), shiny::p(shiny::textOutput("champion_description")),
                   shiny::div(class = "decision-stat", shiny::span("Expected period losses"), shiny::strong(shiny::textOutput("expected_losses"))),
                   shiny::div(class = "decision-stat", shiny::span("95% O/E interval"), shiny::strong(shiny::textOutput("oe_interval"))),
-                  shiny::actionLink("view_evidence", "Explore model evidence  →", class = "light-link"),
+                  shiny::actionLink("view_evidence", "View model comparison", class = "light-link"),
                   shiny::p(class = "decision-note", "Selected before test evaluation. No test-driven refit."))),
-              shiny::div(class = "two-columns",
-                app_panel("A cohort you can account for", "From source records to eligible policies", shiny::uiOutput("cohort_bridge")),
-                app_panel("From risk to a rate decision", "One connected analytical workflow",
-                  shiny::div(class = "workflow", shiny::span("01", shiny::strong("Estimate loss"), shiny::tags$small("Frequency × severity, or direct Tweedie")),
-                    shiny::span("02", shiny::strong("Price the assumptions"), shiny::tags$small("Expenses, margin, and stress")),
-                    shiny::span("03", shiny::strong("Test the constraints"), shiny::tags$small("Revenue adequacy under individual caps"))))),
-              shiny::div(class = "notice", "Historical recorded amounts are not ultimate liabilities. All premium indications are illustrative.")),
+              shiny::tags$details(class = "cohort-details", shiny::tags$summary("Cohort reconciliation"),
+                shiny::uiOutput("cohort_bridge")),
+              shiny::p(class = "chart-footnote", "Recorded amounts are historical. Premiums use illustrative expense and margin assumptions.")),
             shiny::tabPanel("Evidence", value = "evidence",
-              page_heading("02 / MODEL EVIDENCE", "Trust is a model output, too.",
-                "Compare the same held-out losses. Inspect calibration, support, and uncertainty."),
-              app_panel("The held-out comparison", "Common Tweedie power 1.5 · lower deviance is better · intervals conditional on fitted models",
+              page_heading("Model evidence",
+                "Compare estimates on the same holdout, with uncertainty and segment support."),
+              app_panel("Holdout comparison", "Common Tweedie power 1.5 · lower deviance is better · intervals conditional on fitted models",
                 shiny::div(class = "table-wrap", shiny::tableOutput("model_table"))),
               shiny::div(class = "two-columns",
                 app_panel("Calibration by predicted risk", NULL,
                   shiny::selectInput("evidence_model", "Model", c("M0 · Constant" = "M0", "M1 · Frequency–severity" = "M1", "M2 · Direct Tweedie" = "M2"), run$selection$model),
                   shiny::plotOutput("evidence_calibration", height = "280px")),
-                app_panel("Where uncertainty is concentrated", NULL,
+                app_panel("Segment calibration", NULL,
                   shiny::selectInput("segment_dimension", "Segment", c("Driver age" = "driver_age", "Vehicle age" = "vehicle_age", "Region" = "region", "BonusMalus" = "bonus_malus")),
                   shiny::plotOutput("segment_plot", height = "280px"))),
               app_panel("Segment evidence", "Low support: fewer than 50 positive claims or 500 policy-years", shiny::div(class = "table-wrap", shiny::tableOutput("segment_table"))),
@@ -83,7 +77,7 @@ make_app_ui <- function(run, models) {
                 shiny::div(class = "table-wrap", shiny::tableOutput("sensitivity_table")),
                 shiny::div(class = "table-wrap", shiny::tableOutput("tail_table")))),
             shiny::tabPanel("Policy", value = "policy",
-              page_heading("03 / POLICY PRICING", "Open up the indication.", "Trace one educational annual premium from model estimate to expense loading."),
+              page_heading("Policy pricing", "Estimate a technical premium and inspect its components."),
               shiny::div(class = "controls-layout",
                 app_panel("Profile inputs", "Start from an observed valid combination; edits are flagged against training support.",
                   shiny::selectInput("policy_model", "Pricing model", c("M0 · Constant" = "M0", "M1 · Frequency–severity" = "M1", "M2 · Direct Tweedie" = "M2"), run$selection$model),
@@ -91,46 +85,48 @@ make_app_ui <- function(run, models) {
                     shiny::numericInput("vehicle_age", "Vehicle age", profile$VehAge, min = 0, max = 100)),
                   shiny::div(class = "input-pair", shiny::numericInput("vehicle_power", "Vehicle power", profile$VehPower, min = 1, max = 30),
                     shiny::numericInput("bonus", "BonusMalus", profile$BonusMalus, min = 0, max = 350)),
+                  shiny::tags$details(shiny::tags$summary("Vehicle & location details"),
                   shiny::numericInput("density", "Density (inhabitants / km²)", profile$Density, min = 0),
                   lapply(groups, function(g) shiny::selectInput(paste0("profile_", g), g,
-                    sort(unique(as.character(run$portfolio[[g]]))), as.character(profile[[g]]))),
+                    sort(unique(as.character(run$portfolio[[g]]))), as.character(profile[[g]])))),
                   shiny::numericInput("policy_exposure", "Exposure (years; both profiles)", 1, min = .001, max = 5, step = .1),
                   shiny::actionButton("reset_profile", "Reset profile", class = "btn-outline-secondary")),
-                shiny::div(app_panel("The price, explained", "Assumed expenses: EUR 25 fixed · 20% variable · 5% margin", shiny::uiOutput("policy_breakdown")),
-                  app_panel("Compare with the starting profile", "Both profiles use the same exposure and model.", shiny::tableOutput("policy_comparison"),
+                shiny::div(app_panel("Premium calculation", "Assumed expenses: EUR 25 fixed · 20% variable · 5% margin", shiny::uiOutput("policy_breakdown")),
+                  app_panel("Profile comparison", "Both profiles use the same exposure and model.", shiny::tableOutput("policy_comparison"),
                     shiny::p(class = "chart-footnote", "Differences are fitted associations, not causal effects. This is not a binding quote."))))),
             shiny::tabPanel("Stress", value = "stress",
-              page_heading("04 / STRESS & ADEQUACY", "Change the assumptions. See the impact.", "Separate loss inflation from premium change, with the reference tariff held fixed."),
+              page_heading("Stress & adequacy", "Apply a scenario to the selected model. The reference tariff stays fixed."),
               shiny::div(class = "controls-layout",
                 app_panel("Scenario assumptions", "Results change only when you apply the scenario.",
                   shiny::selectInput("scenario_model", "Candidate model", c("M0", "M1", "M2"), run$selection$model),
                   shiny::selectInput("preset", "Scenario", setNames(seq_along(run$config$scenarios), vapply(run$config$scenarios, `[[`, "", "name"))),
                   shiny::sliderInput("frequency_shock", "Frequency shock (%)", min = -50, max = 100, value = 0, step = 1),
                   shiny::sliderInput("severity_shock", "Severity shock (%)", min = -50, max = 100, value = 0, step = 1),
+                  shiny::tags$details(shiny::tags$summary("Expenses & margin"),
                   shiny::div(class = "input-pair", shiny::numericInput("fixed_expense", "Fixed expense (EUR)", 25, min = 0),
                     shiny::numericInput("variable_expense", "Variable expense (%)", 20, min = 0, max = 100)),
-                  shiny::numericInput("target_margin", "Target margin (%)", 5, min = 0, max = 100),
+                  shiny::numericInput("target_margin", "Target margin (%)", 5, min = 0, max = 100)),
                   shiny::tags$details(shiny::tags$summary("Additional segment shock"),
                     shiny::selectInput("shock_segment", "Segment field", c("None", "Region", "VehGas", "Area")),
                     shiny::uiOutput("shock_segment_value"),
                     shiny::numericInput("segment_frequency", "Additional frequency (%)", 0, min = -99, max = 200),
                     shiny::numericInput("segment_severity", "Additional severity (%)", 0, min = -99, max = 200),
                     shiny::p(class = "chart-footnote", "Segment shocks multiply after global shocks; each applies once.")),
-                  shiny::actionButton("apply_scenario", "Apply scenario  →", class = "btn-primary full-width"),
+                  shiny::actionButton("apply_scenario", "Apply scenario", class = "btn-primary full-width"),
                   shiny::actionButton("reset_scenario", "Reset to base", class = "btn-link full-width")),
                 shiny::div(shiny::uiOutput("applied_label"),
-                  shiny::div(class = "metrics-grid compact", app_metric("LOSS CHANGE", "loss_change", "Applied scenario vs base"),
-                    app_metric("PREMIUM CHANGE", "premium_change", "Before individual rate caps", TRUE)),
+                  shiny::div(class = "metrics-grid compact", app_metric("Loss change", "loss_change", "Applied scenario vs base"),
+                    app_metric("Premium change", "premium_change", "Before individual rate caps", TRUE)),
                   app_panel("Loss and premium bridge", "Exposure-weighted period totals", shiny::plotOutput("stress_bridge", height = "295px")),
                   app_panel("Adequacy at reference rates", "Stressed expected claims against frozen reference revenue", shiny::uiOutput("stress_ratios")),
-                  shiny::actionLink("view_migration", "Check whether the rate caps can meet this indication  →", class = "text-link")))),
+                  shiny::actionLink("view_migration", "Review rate limits →", class = "text-link")))),
             shiny::tabPanel("Migration", value = "migration",
-              page_heading("05 / RATE MIGRATION", "A cap is a constraint. Show the trade-off.", "Find the revenue that can actually be collected without breaking individual limits."),
+              page_heading("Rate migration", "Compare indicated revenue with what individual rate limits allow."),
               shiny::uiOutput("migration_status"),
-              shiny::div(class = "metrics-grid", app_metric("INDICATED REVENUE", "indicated", "Exposure-weighted candidate tariff"),
-                app_metric("COLLECTABLE REVENUE", "collected", "Within every policy's bounds"),
-                app_metric("REMAINING SHORTFALL", "shortfall", "Unmet indicated revenue", TRUE),
-                app_metric("AT UPPER BOUND", "at_upper", "Share of portfolio exposure")),
+              shiny::div(class = "metrics-grid", app_metric("Indicated revenue", "indicated", "Exposure-weighted candidate tariff"),
+                app_metric("Collectable revenue", "collected", "Within every policy's bounds"),
+                app_metric("Shortfall", "shortfall", "Unmet indicated revenue", TRUE),
+                app_metric("At upper bound", "at_upper", "Share of portfolio exposure")),
               shiny::div(class = "controls-layout",
                 app_panel("Individual change limits", "Relative to the saved M1 reference tariff.",
                   shiny::numericInput("decrease_cap", "Maximum decrease (%)", 10, min = 0, max = 99),
@@ -141,12 +137,12 @@ make_app_ui <- function(run, models) {
                   shiny::tags$details(shiny::tags$summary("Reference tariff"), shiny::textOutput("reference_info"),
                     shiny::p("Reset creates a new unstressed M1 reference using the last applied expense assumptions. It changes the interpretation of the caps."),
                     shiny::actionButton("request_reference_reset", "Reset reference…", class = "btn-outline-secondary"))),
-                shiny::div(app_panel("Where the changes land", "Exposure-weighted rate-change distribution", shiny::plotOutput("migration_plot", height = "275px")),
+                shiny::div(app_panel("Rate changes", "Exposure-weighted rate-change distribution", shiny::plotOutput("migration_plot", height = "275px")),
                   app_panel("Feasibility and adequacy", NULL, shiny::uiOutput("migration_details")))),
               app_panel("Revenue relative to indicated cost", "Positive values indicate a surplus; negative values a deficit. No retention model is assumed.",
                 shiny::div(class = "table-wrap", shiny::tableOutput("migration_segments")))),
             shiny::tabPanel("Methodology", value = "method",
-              page_heading("06 / DATA & METHODOLOGY", "Leave an evidence trail.", "Inspect the source, target, exclusions, and decisions behind this run."),
+              page_heading("Data & methodology", "Source records, reconciliation, and the saved evaluation design."),
               shiny::div(class = "two-columns",
                 app_panel("Source and scope", NULL, shiny::uiOutput("source_info")),
                 app_panel("What the target means", NULL,
@@ -157,7 +153,7 @@ make_app_ui <- function(run, models) {
               app_panel("Policy-level holdout", "Stable SHA-256 ID hash · seed 2027 · all claims follow their policy", shiny::tableOutput("split_table")),
               shiny::tags$details(shiny::tags$summary("Model card and run information"), shiny::uiOutput("run_info")),
               shiny::div(class = "notice", "Intended for educational actuarial research. Segment comparisons are descriptive and do not certify legal fairness."))),
-          shiny::tags$footer(class = "app-footer", shiny::span("RateLens / Motor insurance pricing & stress lab"),
+          shiny::tags$footer(class = "app-footer", shiny::span("Illustrative research · Not a binding quote"),
             shiny::span(paste("EUR ·", mode_label(run$mode), "· fixed holdout")))))))
 }
 
@@ -190,8 +186,8 @@ make_app_server <- function(run, models) {
     output$expected_losses <- shiny::renderText(eur(selected$predicted_eur))
     output$oe_interval <- shiny::renderText(paste0(num(selected$oe_low, 2), "–", num(selected$oe_high, 2), "×"))
     output$champion_name <- shiny::renderText(switch(run$selection$model, M0 = "The constant benchmark", M1 = "Frequency × severity", M2 = "Direct Tweedie"))
-    output$champion_description <- shiny::renderText(paste(run$selection$model, "offers the preferred trade-off under the fixed validation rule. Inspect held-out uncertainty before drawing conclusions."))
-    output$overview_calibration <- shiny::renderPlot(plot_calibration(run), res = 110)
+    output$champion_description <- shiny::renderText(paste(run$selection$model, "was selected on validation data. Test results were not used to change that choice."))
+    output$overview_calibration <- shiny::renderPlot(plot_calibration(run, dark = TRUE), res = 110, bg = "#0c100b")
     output$cohort_bridge <- shiny::renderUI(shiny::div(class = "cohort-rows",
       shiny::div(shiny::span("Source policy rows"), shiny::strong(num(run$raw_policies))),
       shiny::div(shiny::span("Excluded or duplicate rows"), shiny::strong(num(run$excluded_policy_rows))),
@@ -204,8 +200,8 @@ make_app_server <- function(run, models) {
         `95% O/E interval` = paste(num(x$oe_low, 3), "to", num(x$oe_high, 3)),
         `Paired difference vs M0` = paste(num(x$difference_low, 3), "to", num(x$difference_high, 3)), check.names = FALSE)
     }, striped = FALSE, bordered = FALSE, spacing = "m")
-    output$evidence_calibration <- shiny::renderPlot(plot_calibration(run, input$evidence_model), res = 110)
-    output$segment_plot <- shiny::renderPlot(plot_segments(run, input$segment_dimension), res = 110)
+    output$evidence_calibration <- shiny::renderPlot(plot_calibration(run, input$evidence_model, dark = TRUE), res = 110, bg = "#0c100b")
+    output$segment_plot <- shiny::renderPlot(plot_segments(run, input$segment_dimension, dark = TRUE), res = 110, bg = "#0c100b")
     output$segment_table <- shiny::renderTable({
       x <- run$segments[dimension == input$segment_dimension]
       data.frame(Segment = x$segment, Exposure = num(x$exposure, 1), Claims = x$positive_claims,
@@ -233,7 +229,7 @@ make_app_server <- function(run, models) {
       r <- policy_result()
       if (inherits(r, "error")) return(shiny::div(class = "error-banner", role = "alert", conditionMessage(r)))
       row <- function(label, value) shiny::div(class = "price-row", shiny::span(label), shiny::strong(value))
-      shiny::tagList(shiny::div(class = "price-hero", shiny::span("ANNUAL TECHNICAL PREMIUM"), shiny::h2(eur(r$premium, 2)),
+      shiny::tagList(shiny::div(class = "price-hero", shiny::span("Annual technical premium"), shiny::h2(eur(r$premium, 2)),
         shiny::p(paste(eur(r$premium * r$exposure, 2), "for", num(r$exposure, 3), "years of exposure"))),
         row("Annual positive-claim frequency", if (is.na(r$pred$annual_frequency)) "Not decomposed (direct model)" else num(r$pred$annual_frequency, 4)),
         row("Mean positive claim severity", if (is.na(r$pred$mean_severity)) "Not decomposed (direct model)" else eur(r$pred$mean_severity, 2)),
@@ -284,12 +280,12 @@ make_app_server <- function(run, models) {
     })
     output$applied_label <- shiny::renderUI({
       p <- applied()$params
-      shiny::div(class = "applied-label", paste("APPLIED SCENARIO ·", p$model, "· frequency", pct(p$frequency),
+      shiny::div(class = "applied-label", paste("Applied ·", p$model, "· frequency", pct(p$frequency),
         "· severity", pct(p$severity), "·", p$reference_version))
     })
     output$loss_change <- shiny::renderText(pct(applied()$stressed_loss / applied()$base_loss - 1))
     output$premium_change <- shiny::renderText(pct(applied()$indicated_revenue / applied()$base_premium - 1))
-    output$stress_bridge <- shiny::renderPlot(plot_bridge(applied()), res = 110)
+    output$stress_bridge <- shiny::renderPlot(plot_bridge(applied(), dark = TRUE), res = 110, bg = "#0c100b")
     ratio_ui <- function(r) shiny::div(class = "ratio-grid",
       shiny::div(shiny::tags$small("Expected loss ratio"), shiny::strong(if (r$available) pct(r$loss_ratio) else "Unavailable")),
       shiny::div(shiny::tags$small("Assumed expense ratio"), shiny::strong(if (r$available) pct(r$expense_ratio) else "Unavailable")),
@@ -312,7 +308,7 @@ make_app_server <- function(run, models) {
     output$collected <- shiny::renderText(eur(applied()$migration$revenue))
     output$shortfall <- shiny::renderText(eur(applied()$migration$shortfall))
     output$at_upper <- shiny::renderText(pct(applied()$migration$upper_exposure_share))
-    output$migration_plot <- shiny::renderPlot(plot_migration(applied()), res = 110)
+    output$migration_plot <- shiny::renderPlot(plot_migration(applied(), dark = TRUE), res = 110, bg = "#0c100b")
     output$migration_details <- shiny::renderUI({
       m <- applied()$migration
       shiny::tagList(shiny::p(paste("Feasible period revenue:", eur(m$minimum), "to", eur(m$maximum))),

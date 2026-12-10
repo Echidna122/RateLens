@@ -2,33 +2,82 @@
 
 **Motor insurance pricing & stress lab**
 
-A local R/Shiny workbench that follows an indicated premium from recorded claim frequency and severity through expenses, stress, and individual rate-change limits.
+An interactive motor insurance pricing platform for modeling claims, estimating technical premiums, and testing rate-change constraints. Built around a reproducible analysis of 678,013 source policies, with a synthetic demo for local exploration.
 
 ![Portfolio overview](docs/screenshots/overview.png)
 
-## Start here
+## What it does
 
-**Demo mode** generates deterministic synthetic data without external data downloads. **Quick mode** uses a deterministic 50,000-policy real-data development sample. **Full mode** uses the entire eligible OpenML cohort. They have separate artifact folders and visible labels. Screenshots above use synthetic data; findings below use the full real-data run.
+RateLens connects statistical modeling to pricing decisions. Start with a portfolio, inspect the model evidence, estimate a policy premium, then test how claims shocks and rate limits affect revenue.
 
-Install R (tested with 4.5.2) and Pandoc, Quarto, or RStudio for HTML reports. From this repository:
+| Screen | Task |
+|---|---|
+| Portfolio | Compare recorded and predicted losses across risk bands |
+| Models | Compare GLMs, calibration, uncertainty, and segment support |
+| Pricing | Edit a policy profile and inspect its technical premium |
+| Stress test | Apply frequency, severity, expense, and segment assumptions |
+| Migration | Limit individual rate changes and quantify revenue shortfalls |
+| Methodology | Inspect source reconciliation, holdout splits, and model metadata |
+
+Built with **R, Shiny, bslib, data.table, and ggplot2**, with **renv** for dependencies and **testthat** for numerical and server checks. The interface uses a responsive charcoal layout with lime accents. Charts and calculations use saved model artifacts.
+
+<details>
+<summary>View pricing and stress-test screens</summary>
+
+![Policy pricing and premium breakdown](docs/screenshots/policy.png)
+
+![Scenario assumptions and stress results](docs/screenshots/stress.png)
+
+</details>
+
+All screenshots use **synthetic demo data**. The findings below come from the separate full real-data run.
+
+## Run locally
+
+### Requirements
+
+- **R** — tested with 4.5.2. Make `Rscript` available on your terminal's PATH.
+- **Internet access for initial setup** — bootstrap restores the packages pinned in `renv.lock`. Demo data itself requires no download.
+- **Pandoc for research-report rendering** — a standalone installation or the copy bundled with RStudio or Quarto. It is not required to launch the app.
+
+Run these commands from the repository root, the folder containing `README.md`, `R/`, and `scripts/`:
 
 ```sh
 Rscript scripts/bootstrap.R
 Rscript scripts/run_pipeline.R --mode demo
-Rscript scripts/run_tests.R
-Rscript scripts/render_report.R --mode demo
 Rscript scripts/run_app.R --mode demo
 ```
 
-Open http://127.0.0.1:3838. The app reads cached artifacts; opening it does not download data or fit models. Missing artifacts produce setup instructions.
+Open [localhost:3838](http://127.0.0.1:3838). Keep the terminal running; press **Ctrl+C** to stop the app. Once artifacts exist, later launches only need the final command. Opening the app does not download data or fit models.
 
-On this Windows workspace, a local R runtime is already installed under `.tools/R`. Use the included wrapper to handle spaces in the Windows temporary path:
+To run the checks and generate the demo research report:
+
+```sh
+Rscript scripts/run_tests.R
+Rscript scripts/render_report.R --mode demo
+```
+
+### Windows PowerShell
+
+The included wrapper handles spaces in Windows temporary paths. It uses `.tools/R/bin/Rscript.exe` when available, otherwise the `Rscript` installation on PATH:
 
 ```powershell
+.\scripts\r.ps1 scripts/bootstrap.R
+.\scripts\r.ps1 scripts/run_pipeline.R --mode demo
 .\scripts\r.ps1 scripts/run_app.R --mode demo
 ```
 
-The wrapper also accepts each other script above. `.tools` and installed libraries are local dependencies, excluded from Git. On another machine, install R normally and run bootstrap. If Pandoc is not on PATH, set `RSTUDIO_PANDOC` to the directory containing `pandoc.exe`.
+The wrapper accepts the test and report scripts too. The local R runtime and installed libraries are **not included in Git**; install R before setting up a fresh checkout.
+
+### Execution modes
+
+| Mode | Data | Bootstrap replicates |
+|---|---|---:|
+| `demo` | Deterministic synthetic fixture, configured for 16,000 policies | 100 |
+| `quick` | Deterministic 50,000-policy real-data development sample | 100 |
+| `full` | Entire eligible cohort from 678,013 source policy rows | 500 |
+
+Each mode has separate artifacts, reports, and a visible label in the app. The source policy count includes records subject to reconciliation; it is not the number of training policies.
 
 ## Full-data findings
 
@@ -61,14 +110,14 @@ The initial download uses the pinned OpenML pair [41214](https://www.openml.org/
 
 The actual full run took **965.6 seconds** on this workspace, including reconciliation, nine GLM fits, 500 paired bootstrap replicates, segment intervals, and artifacts. This is a measured run, not a general hardware benchmark. Standard Tweedie IRLS did not converge; monotone step-halving converged for the same formula and uncapped target. Two data.table threads are used; models run sequentially.
 
-## What is included
+## Modeling and pricing
 
 - Immutable raw downloads, stable claim-row IDs, quarantine reasons, monetary reconciliation, and stable policy splits.
 - Constant baseline, Poisson count model with exposure offset, claim-level Gamma severity, and exposure-weighted direct Tweedie GLM at power 1.5.
 - Training-only transformations, fixed validation selection, held-out calibration and segment support, paired bootstrap intervals, tail diagnostics, and required sensitivities.
 - Annual technical pricing, global and segment shocks, aggregate adequacy ratios, and a bisection-based bounded tariff migration engine.
 - Six responsive Shiny screens, explicit scenario application, confirmed session reference resets, validated policy examples, and exact policy-level CSV exports.
-- Generated research outputs, model card, demo guide, interview notes, automated numerical/server tests, and synthetic-only CI.
+- Research reports, model card, automated numerical/server tests, and a GitHub Actions workflow configured to run the synthetic pipeline, tests, and report rendering.
 
 ## Project map
 
@@ -85,7 +134,7 @@ The actual full run took **965.6 seconds** on this workspace, including reconcil
 | `reports/` | Shareable aggregate HTML evidence and charts |
 | `tests/testthat/` | Numerical identities, leakage, persistence, server behavior |
 
-Raw data, policy-level exports, and model bundles are excluded from Git. Aggregate reports and synthetic screenshots are included. Do not add real policy samples when publishing the repository.
+Raw data, policy-level exports, and model bundles are excluded from Git. Aggregate reports and synthetic screenshots are included. Rebuild local artifacts with `run_pipeline.R` after cloning.
 
 ## Method and limits
 
@@ -95,4 +144,17 @@ The random policy holdout is not temporal validation and cannot establish indepe
 
 See [model card](docs/model_card.md), [evaluation plan](docs/evaluation_plan.md), [decisions](docs/decisions.md), [verification status](docs/build_status.md), [three-minute demo](docs/demo_guide.md), [interview notes](docs/interview_notes.md), and [evidence-based resume wording](docs/resume_bullets.md).
 
-Code is MIT licensed. Source datasets retain their own terms. No publishing or deployment is performed by the project.
+## Troubleshooting
+
+| Symptom | Resolution |
+|---|---|
+| `Rscript` is not recognized | Add your R installation's `bin` directory to PATH and reopen the terminal |
+| App reports missing artifacts | Run `scripts/run_pipeline.R` with the same `--mode` used to launch the app |
+| Package is missing | Run `scripts/bootstrap.R` from the repository root |
+| Temporary-path errors on Windows | Use `scripts/r.ps1` instead of invoking `Rscript` directly |
+| Research report cannot find Pandoc | Put Pandoc on PATH, or set `RSTUDIO_PANDOC` to its containing directory |
+| Port 3838 is in use | Stop the existing app, or set the `PORT` environment variable before launching |
+
+## License
+
+Code is available under the [MIT License](LICENSE). Source datasets retain their own terms; downloaded source metadata and attribution are recorded in the data manifest.

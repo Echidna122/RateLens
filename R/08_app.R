@@ -17,44 +17,43 @@ make_app_ui <- function(run, models) {
     shiny::span(label), class = "nav-item")
   groups <- names(models$preprocessing$categories)
   profile <- run$portfolio[1L]
-  theme <- bslib::bs_theme(version = 5, bg = "#0c100b", fg = "#e8ece5", primary = "#c3ff59",
+  theme <- bslib::bs_theme(version = 5, bg = "#101214", fg = "#edf0ed", primary = "#c8f76b",
     base_font = "Segoe UI, Arial, sans-serif", border_radius = "0px")
   shiny::fluidPage(theme = theme,
     shiny::tags$head(shiny::tags$title("RateLens | Pricing & stress lab"),
-      shiny::tags$link(rel = "stylesheet", type = "text/css", href = "styles.css?v=3"),
+      shiny::tags$link(rel = "stylesheet", type = "text/css", href = "styles.css?v=4"),
       shiny::tags$script(src = "app.js")),
     shiny::div(class = "app-shell",
-      shiny::tags$aside(class = "sidebar", `aria-label` = "Main navigation",
+      shiny::tags$header(class = "site-header", `aria-label` = "Main navigation",
         shiny::div(class = "brand", shiny::strong("RateLens"),
           shiny::span(class = "brand-caption", "Motor pricing")),
         shiny::tags$nav(nav("overview", "Portfolio"), nav("evidence", "Models"),
           nav("policy", "Pricing"), nav("stress", "Stress test"),
           nav("migration", "Migration"), nav("method", "Methodology")),
-        shiny::div(class = "sidebar-bottom", "Research edition", shiny::p("French motor liability"))),
+        shiny::downloadButton("report_download", "Export report", class = "report-download")),
       shiny::div(class = "main-shell",
-        shiny::tags$header(class = "topbar", shiny::div(class = "breadcrumb", "Motor insurance", shiny::span("/"), "French MTPL"),
-          shiny::div(class = "topbar-right", shiny::span(class = if (run$mode == "demo") "mode-badge demo" else "mode-badge", mode_label(run$mode)),
-            shiny::downloadButton("report_download", "Research report", class = "report-download"))),
+        shiny::tags$header(class = "topbar", shiny::div(class = "breadcrumb", "Motor liability", shiny::span("/"), "French MTPL"),
+          shiny::div(class = "topbar-right", shiny::span(class = if (run$mode == "demo") "mode-badge demo" else "mode-badge", mode_label(run$mode)))),
         shiny::tags$main(class = "main-content", id = "main-content",
           shiny::uiOutput("scenario_error"),
           shiny::tabsetPanel(id = "screen", type = "hidden",
             shiny::tabPanel("Overview", value = "overview",
-              page_heading("Portfolio overview",
-                "Recorded claims and model estimates for the test portfolio."),
+              page_heading("Portfolio",
+                "A view of recorded losses, expected costs, and model fit."),
               shiny::div(class = "metrics-grid",
-                app_metric("Policies", "n_policies", "Locked test portfolio"),
-                app_metric("Exposure", "exposure", "Policy-years of observed exposure"),
-                app_metric("Recorded losses", "losses", "Positive linked amounts · historical EUR"),
-                app_metric("Observed / expected", "oe", "Selected model · ratio of portfolio sums", TRUE)),
+                app_metric("Test policies", "n_policies", "Fixed holdout"),
+                app_metric("Exposure", "exposure", "Policy-years"),
+                app_metric("Recorded losses", "losses", "Linked positive claims · EUR"),
+                app_metric("Observed / expected", "oe", "Recorded / predicted losses", TRUE)),
               shiny::div(class = "overview-grid",
                 app_panel("Calibration", "Annual recorded and predicted cost by risk band",
-                  shiny::plotOutput("overview_calibration", height = "285px"),
+                  shiny::plotOutput("overview_calibration", height = "330px"),
                   shiny::p(class = "chart-footnote", "Recorded losses are noisy. Read calibration alongside exposure, claims, and uncertainty.")),
                 shiny::div(class = "decision-panel", shiny::span(class = "pill", "Selected model"),
                   shiny::h2(shiny::textOutput("champion_name")), shiny::p(shiny::textOutput("champion_description")),
                   shiny::div(class = "decision-stat", shiny::span("Expected period losses"), shiny::strong(shiny::textOutput("expected_losses"))),
                   shiny::div(class = "decision-stat", shiny::span("95% O/E interval"), shiny::strong(shiny::textOutput("oe_interval"))),
-                  shiny::actionLink("view_evidence", "View model comparison", class = "light-link"),
+                  shiny::actionLink("view_evidence", "Explore model evidence →", class = "light-link"),
                   shiny::p(class = "decision-note", "Selected before test evaluation. No test-driven refit."))),
               shiny::tags$details(class = "cohort-details", shiny::tags$summary("Cohort reconciliation"),
                 shiny::uiOutput("cohort_bridge")),
@@ -187,7 +186,7 @@ make_app_server <- function(run, models) {
     output$oe_interval <- shiny::renderText(paste0(num(selected$oe_low, 2), "–", num(selected$oe_high, 2), "×"))
     output$champion_name <- shiny::renderText(switch(run$selection$model, M0 = "The constant benchmark", M1 = "Frequency × severity", M2 = "Direct Tweedie"))
     output$champion_description <- shiny::renderText(paste(run$selection$model, "was selected on validation data. Test results were not used to change that choice."))
-    output$overview_calibration <- shiny::renderPlot(plot_calibration(run, dark = TRUE), res = 110, bg = "#0c100b")
+    output$overview_calibration <- shiny::renderPlot(plot_calibration(run, dark = TRUE), res = 110, bg = "#101214")
     output$cohort_bridge <- shiny::renderUI(shiny::div(class = "cohort-rows",
       shiny::div(shiny::span("Source policy rows"), shiny::strong(num(run$raw_policies))),
       shiny::div(shiny::span("Excluded or duplicate rows"), shiny::strong(num(run$excluded_policy_rows))),
@@ -200,8 +199,8 @@ make_app_server <- function(run, models) {
         `95% O/E interval` = paste(num(x$oe_low, 3), "to", num(x$oe_high, 3)),
         `Paired difference vs M0` = paste(num(x$difference_low, 3), "to", num(x$difference_high, 3)), check.names = FALSE)
     }, striped = FALSE, bordered = FALSE, spacing = "m")
-    output$evidence_calibration <- shiny::renderPlot(plot_calibration(run, input$evidence_model, dark = TRUE), res = 110, bg = "#0c100b")
-    output$segment_plot <- shiny::renderPlot(plot_segments(run, input$segment_dimension, dark = TRUE), res = 110, bg = "#0c100b")
+    output$evidence_calibration <- shiny::renderPlot(plot_calibration(run, input$evidence_model, dark = TRUE), res = 110, bg = "#101214")
+    output$segment_plot <- shiny::renderPlot(plot_segments(run, input$segment_dimension, dark = TRUE), res = 110, bg = "#101214")
     output$segment_table <- shiny::renderTable({
       x <- run$segments[dimension == input$segment_dimension]
       data.frame(Segment = x$segment, Exposure = num(x$exposure, 1), Claims = x$positive_claims,
@@ -285,7 +284,7 @@ make_app_server <- function(run, models) {
     })
     output$loss_change <- shiny::renderText(pct(applied()$stressed_loss / applied()$base_loss - 1))
     output$premium_change <- shiny::renderText(pct(applied()$indicated_revenue / applied()$base_premium - 1))
-    output$stress_bridge <- shiny::renderPlot(plot_bridge(applied(), dark = TRUE), res = 110, bg = "#0c100b")
+    output$stress_bridge <- shiny::renderPlot(plot_bridge(applied(), dark = TRUE), res = 110, bg = "#101214")
     ratio_ui <- function(r) shiny::div(class = "ratio-grid",
       shiny::div(shiny::tags$small("Expected loss ratio"), shiny::strong(if (r$available) pct(r$loss_ratio) else "Unavailable")),
       shiny::div(shiny::tags$small("Assumed expense ratio"), shiny::strong(if (r$available) pct(r$expense_ratio) else "Unavailable")),
@@ -308,7 +307,7 @@ make_app_server <- function(run, models) {
     output$collected <- shiny::renderText(eur(applied()$migration$revenue))
     output$shortfall <- shiny::renderText(eur(applied()$migration$shortfall))
     output$at_upper <- shiny::renderText(pct(applied()$migration$upper_exposure_share))
-    output$migration_plot <- shiny::renderPlot(plot_migration(applied(), dark = TRUE), res = 110, bg = "#0c100b")
+    output$migration_plot <- shiny::renderPlot(plot_migration(applied(), dark = TRUE), res = 110, bg = "#101214")
     output$migration_details <- shiny::renderUI({
       m <- applied()$migration
       shiny::tagList(shiny::p(paste("Feasible period revenue:", eur(m$minimum), "to", eur(m$maximum))),

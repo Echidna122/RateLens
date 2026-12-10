@@ -58,3 +58,7 @@ Simplified navigation, typography, metrics, and panel styling. Secondary policy 
 
 
 The subsequent dark revision uses a near-black green palette, lime accents, monospaced figures, and dark chart rendering in the app. Report charts retain their light defaults. All six screens passed desktop and mobile overflow/error checks; the existing app and core suite passed.
+
+## Layout revision — 11 December 2026
+
+Replaced the side rail with top navigation, expanded the calibration chart, and introduced a neutral charcoal palette with restrained lime accents. Pricing and scenario controls use a dedicated input panel. All six screens passed overflow and output-error checks at desktop, 768px, and 390px widths. Policy edits, expandable controls, and the combined 5% frequency / 10% severity scenario were checked in the browser. Existing app and core tests passed. Screenshots were refreshed.

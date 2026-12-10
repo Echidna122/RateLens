@@ -29,11 +29,11 @@ write_audit_report <- function(audit, split, mode, path) {
 
 theme_ratelens <- function(dark = FALSE) {
   if (dark) return(ggplot2::theme_minimal(base_size = 11, base_family = "sans") +
-    ggplot2::theme(text = ggplot2::element_text(colour = "#a5af9c"),
-      axis.text = ggplot2::element_text(colour = "#a5af9c"),
+    ggplot2::theme(text = ggplot2::element_text(colour = "#9ba4aa"),
+      axis.text = ggplot2::element_text(colour = "#9ba4aa"),
       panel.grid.minor = ggplot2::element_blank(), panel.grid.major.x = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_line(colour = "#293026", linewidth = .3),
-      plot.background = ggplot2::element_rect(fill = "#0c100b", colour = NA),
+      panel.grid.major.y = ggplot2::element_line(colour = "#2b3034", linewidth = .3),
+      plot.background = ggplot2::element_rect(fill = "#101214", colour = NA),
       legend.position = "bottom", legend.title = ggplot2::element_blank(),
       plot.margin = ggplot2::margin(12, 16, 10, 8)))
   ggplot2::theme_minimal(base_size = 12, base_family = "sans") +
@@ -55,10 +55,10 @@ plot_calibration <- function(run, model = run$selection$model, dark = FALSE) {
   long$series <- factor(long$series, c("observed_annual", "predicted_annual"), c("Recorded", "Predicted"))
   ggplot2::ggplot(long, ggplot2::aes(band, annual, colour = series, group = series)) +
     ggplot2::geom_line(linewidth = .9) + ggplot2::geom_point(size = 2.5) +
-    ggplot2::scale_colour_manual(values = if (dark) c("#85927b", "#c3ff59") else c("#142f3e", "#008579")) +
+    ggplot2::scale_colour_manual(values = if (dark) c("#8ba6b5", "#c8f76b") else c("#142f3e", "#008579")) +
     ggplot2::scale_y_continuous(labels = function(x) paste0("EUR ", num(x))) +
     ggplot2::scale_x_continuous(breaks = sort(unique(x$band))) +
-    ggplot2::labs(x = "Predicted risk band (training boundaries)", y = NULL) + theme_ratelens(dark)
+    ggplot2::labs(x = if (dark) "Predicted risk band" else "Predicted risk band (training boundaries)", y = NULL) + theme_ratelens(dark)
 }
 
 plot_comparison <- function(run, dark = FALSE) {
@@ -77,7 +77,7 @@ plot_segments <- function(run, dimension = "driver_age", dark = FALSE) {
   ggplot2::ggplot(x, ggplot2::aes(segment, oe, ymin = oe_low, ymax = oe_high, colour = support)) +
     ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = "#9babb3") +
     ggplot2::geom_errorbar(width = .12, linewidth = .6) + ggplot2::geom_point(size = 3) +
-    ggplot2::scale_colour_manual(values = if (dark) c("Low support" = "#ffb080", "Supported" = "#c3ff59") else c("Low support" = "#ab771a", "Supported" = "#008579")) +
+    ggplot2::scale_colour_manual(values = if (dark) c("Low support" = "#ffb080", "Supported" = "#c8f76b") else c("Low support" = "#ab771a", "Supported" = "#008579")) +
     ggplot2::labs(x = NULL, y = "Recorded / predicted loss (95% interval)") + theme_ratelens(dark) +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = if (dimension == "region") 45 else 0, hjust = .5))
 }
@@ -85,7 +85,7 @@ plot_segments <- function(run, dimension = "driver_age", dark = FALSE) {
 plot_migration <- function(scenario, dark = FALSE) {
   x <- scenario$table
   ggplot2::ggplot(x, ggplot2::aes(100 * change, weight = Exposure)) +
-    ggplot2::geom_histogram(bins = 30, fill = if (dark) "#c3ff59" else "#008579", colour = if (dark) "#0c100b" else "white") +
+    ggplot2::geom_histogram(bins = 30, fill = if (dark) "#c8f76b" else "#008579", colour = if (dark) "#101214" else "white") +
     ggplot2::geom_vline(xintercept = c(-100 * scenario$params$decrease, 100 * scenario$params$increase),
       linetype = "dashed", colour = "#aa6c24") +
     ggplot2::labs(x = "Annual premium change (%)", y = "Policy-years") + theme_ratelens(dark)
@@ -96,8 +96,8 @@ plot_bridge <- function(scenario, dark = FALSE) {
     levels = c("Base loss", "Stressed loss", "Indicated premium", "Collectable premium")),
     euros = c(scenario$base_loss, scenario$stressed_loss, scenario$indicated_revenue, scenario$migration$revenue))
   ggplot2::ggplot(x, ggplot2::aes(stage, euros / 1e6)) +
-    ggplot2::geom_col(fill = if (dark) c("#45533b", "#85927b", "#c3ff59", "#e2edda") else c("#b9cbcf", "#5a848a", "#008579", "#142f3e"), width = .55) +
-    ggplot2::geom_text(ggplot2::aes(label = paste0("EUR ", num(euros / 1e6, 2), "m")), vjust = -.5, size = 3.7, colour = if (dark) "#e8ece5" else "black") +
+    ggplot2::geom_col(fill = if (dark) c("#45533b", "#8ba6b5", "#c8f76b", "#e2edda") else c("#b9cbcf", "#5a848a", "#008579", "#142f3e"), width = .55) +
+    ggplot2::geom_text(ggplot2::aes(label = paste0("EUR ", num(euros / 1e6, 2), "m")), vjust = -.5, size = 3.7, colour = if (dark) "#edf0ed" else "black") +
     ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, .17))) +
     ggplot2::labs(x = NULL, y = "Period total (EUR millions)") + theme_ratelens(dark) +
     ggplot2::theme(axis.text.x = ggplot2::element_text(size = 10))
